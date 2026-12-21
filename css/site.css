@@ -233,3 +233,6 @@ h2{font-weight:900;font-style:italic;font-stretch:115%;text-transform:uppercase;
   .izle-akis .slayt{padding-top:18px;padding-bottom:18px}
 }
 @media (prefers-reduced-motion:reduce){.serit-ic,.istiyorum,.hero-kaydir span{animation:none}}
+
+.ek-sec[hidden],.ek-dahil[hidden]{display:none}
+.ek-dahil{margin:0;padding:13px 14px;border-radius:12px;border:1px solid #1fbf5b55;background:#1fbf5b14;color:#bff3d2;font-weight:600;font-size:14.5px}

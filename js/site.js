@@ -171,10 +171,10 @@
   const panel = $("#panel"), arka = $("#panelArka"), ekSec = $("#ekSec");
   let secili = null;
   function mesaj() {
-    const ek = ekSec.checked, top = secili.fiyat + (ek ? V.eklenti.fiyat : 0);
+    const ek = ekSec.checked && !secili.eklentiDahil, top = secili.fiyat + (ek ? V.eklenti.fiyat : 0);
     return { top, metin:
       `Merhaba Carpose! 👋\n\n*${secili.ad}* konseptini istiyorum.\n` +
-      `Fiyat: ${tl(top)} TL${ek ? " (eklenti dahil: araç içi çekim, farklı açı, ek kısa video)" : ""}\n\n` +
+      `Fiyat: ${tl(top)} TL${ek ? " (eklenti dahil: ekstra 4 farklı açıdan çekim)" : secili.eklentiDahil ? " (4 farklı açıdan çekim dahil)" : ""}\n\n` +
       (secili.id === "manzara" ? "İstediğim manzara: \n\n" : secili.id === "film" ? "İstediğim sahne: \n\n" : "") +
       `Aracımın fotoğraflarını bu mesajın ardından gönderiyorum:\n📸 Önden\n📸 Yandan\n📸 Çapraz açıdan\n💡 Farlar açık (varsa)` };
   }
@@ -188,7 +188,9 @@
     $("#panelBaslik").textContent = secili.ad;
     $("#panelFiyat").outerHTML = plaka(secili.fiyat).replace('class="plaka"', 'class="plaka" id="panelFiyat"');
     $("#panelKapak").src = `v/${secili.id}.jpg`;
-    ekSec.checked = false; panelGuncelle();
+    ekSec.checked = false;
+    $("#ekKutu").hidden = !!secili.eklentiDahil; $("#ekDahil").hidden = !secili.eklentiDahil;
+    panelGuncelle();
     arka.hidden = false; panel.hidden = false;
   }
   function panelKapat() { panel.hidden = true; arka.hidden = true; }
