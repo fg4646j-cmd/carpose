@@ -180,7 +180,7 @@
   }
   function panelGuncelle() {
     const m = mesaj();
-    $("#wpToplam").textContent = tl(m.top) + " TL";
+    $("#panelFiyat").outerHTML = plaka(m.top).replace('class="plaka"', 'class="plaka" id="panelFiyat"');
     $("#wpGonder").href = wpLink(m.metin);
   }
   function panelAc(id) {
