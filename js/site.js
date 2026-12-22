@@ -61,8 +61,21 @@
 
   /* izleme ekranı */
   const izle = $("#izle"), akis = $("#izleAkis"), sesBtn = $("#izleSes");
-  let sesAcik = false, izleListe = [], aktifSlayt = null;
-  const sesGoster = () => { sesBtn.textContent = sesAcik ? "🔊" : "🔇"; sesBtn.setAttribute("aria-label", sesAcik ? "Sesi kapat" : "Sesi aç"); };
+  // sesTercih: kullanıcı düğmeyle sesi kapattıysa false, o ziyarette sessiz kalır
+  let sesAcik = false, sesTercih = null, izleListe = [], aktifSlayt = null;
+  const sesGoster = () => {
+    sesBtn.innerHTML = sesAcik ? "🔊 <span>Sesi kapat</span>" : "🔇 <span>Sesi aç</span>";
+    sesBtn.classList.toggle("kapali", !sesAcik);
+    sesBtn.setAttribute("aria-label", sesAcik ? "Sesi kapat" : "Sesi aç");
+  };
+  // sesli oynatmayı dener; tarayıcı izin vermezse sessiz oynatır ve düğmeyi "Sesi aç"a çevirir
+  function oynat(v) {
+    v.muted = !sesAcik;
+    v.play().catch(err => {
+      if (err.name !== "NotAllowedError") return; // kaydırırken kesilen oynatma: ses tercihi değişmesin
+      v.muted = true; sesAcik = false; sesGoster(); v.play().catch(() => {});
+    });
+  }
 
   function slayt(k, i) {
     return `<section class="slayt" data-i="${i}" data-id="${k.id}">
@@ -86,12 +99,13 @@
     aktifSlayt = el;
     akis.querySelectorAll("video").forEach(v => { if (!el.contains(v)) v.pause(); });
     yukle(el); yukle(el.nextElementSibling); yukle(el.previousElementSibling);
-    const v = $("video", el); v.muted = !sesAcik; v.currentTime = 0; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    const v = $("video", el); if (!v.dataset.basladi) v.currentTime = 0; delete v.dataset.basladi; oynat(v);
     history.replaceState(null, "", "#k/" + el.dataset.id);
   }
 
-  function izleAc(id, gecmis = true) {
+  function izleAc(id, gecmis = true, dokunus = false) {
     const k = K.find(x => x.id === id); if (!k) return;
+    if (dokunus && sesTercih !== false) sesAcik = true;
     izleListe = liste;
     akis.innerHTML = izleListe.map(slayt).join("");
     akis.querySelectorAll(".slayt").forEach(s => {
@@ -107,6 +121,10 @@
     document.querySelectorAll("video[data-oto]").forEach(v => v.pause());
     const hedef = akis.children[izleListe.indexOf(k)];
     aktifSlayt = null;
+    sesGoster();
+    if (dokunus) { // dokunuşun içinde başlat ki tarayıcı sese izin versin
+      yukle(hedef); const hv = $("video", hedef); hv.dataset.basladi = "1"; oynat(hv);
+    }
     requestAnimationFrame(() => { akis.scrollTop = hedef.offsetTop; aktifYap(hedef); });
     if (gecmis) history.pushState({ izle: 1 }, "", "#k/" + id);
     sesGoster();
@@ -135,8 +153,8 @@
     tekerKilit = simdi + 650; komsu(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
   sesBtn.addEventListener("click", () => {
-    sesAcik = !sesAcik; sesGoster();
-    if (aktifSlayt) { const v = $("video", aktifSlayt); v.muted = !sesAcik; v.play().catch(() => {}); }
+    sesAcik = !sesAcik; sesTercih = sesAcik; sesGoster();
+    if (aktifSlayt) oynat($("video", aktifSlayt));
   });
 
   akis.addEventListener("click", e => {
@@ -144,7 +162,7 @@
     if (ist) { panelAc(ist.dataset.istiyorum); return; }
     const kutu = e.target.closest("[data-tam]"); if (!kutu) return;
     const v = $("video", kutu); if (!v.src) yukle(kutu.parentElement);
-    v.muted = false; v.play().catch(() => {});
+    sesAcik = true; sesTercih = true; sesGoster(); v.muted = false; v.play().catch(() => {});
     if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
     else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
   });
@@ -155,7 +173,7 @@
   /* kartlara tıklama */
   document.addEventListener("click", e => {
     const a = e.target.closest("a.kart"); if (!a) return;
-    e.preventDefault(); izleAc(a.dataset.id);
+    e.preventDefault(); izleAc(a.dataset.id, true, true);
   });
 
   /* geçmiş ve reklam bağlantıları: site/#petrol veya #k/petrol */

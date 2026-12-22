@@ -171,7 +171,10 @@ h2{font-weight:900;font-style:italic;font-stretch:115%;text-transform:uppercase;
 @keyframes nabiz{0%,100%{box-shadow:0 6px 20px #ff2a3366}50%{box-shadow:0 6px 26px #ff2a33aa,0 0 0 6px #ff2a3322}}
 .izle-kapat,.izle-ses{position:fixed;z-index:62;top:max(14px,env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;background:#000000a0;
   backdrop-filter:blur(8px);font-size:17px;border:1px solid #ffffff2a}
-.izle-kapat{left:14px}.izle-ses{right:14px}
+.izle-kapat{left:14px}
+.izle-ses{right:14px;width:auto;border-radius:999px;padding:0 14px;display:flex;align-items:center;gap:7px;font-size:15px;color:#fff}
+.izle-ses span{font:600 13px/1 Jost,sans-serif;letter-spacing:.02em}
+.izle-ses.kapali{background:var(--kirmizi);border-color:transparent;animation:nabiz 2.4s infinite}
 .ipucu{position:absolute;z-index:2;top:70px;left:50%;transform:translateX(-50%);font-size:13px;color:#fffc;background:#000a;padding:6px 12px;
   border-radius:999px;animation:ipucu 2.4s ease 3;pointer-events:none;white-space:nowrap}
 @keyframes ipucu{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-8px)}}
